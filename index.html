@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Push Hello World</title>
+</head>
+<body>
+    <h1>Push Notification Demo</h1>
+    <button id="notifyBtn">Send Hello World Push</button>
+
+    <script>
+        // Проверяем поддержку Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+            .then(reg => console.log('Service Worker зарегистрирован.', reg))
+            .catch(err => console.error('Ошибка регистрации Service Worker:', err));
+        } else {
+            alert("Service Worker не поддерживается этим браузером.");
+        }
+
+        const notifyBtn = document.getElementById("notifyBtn");
+
+        notifyBtn.addEventListener("click", async () => {
+            // Запрос разрешения на уведомления
+            const permission = await Notification.requestPermission();
+            if (permission === "granted") {
+                // Отправляем сообщение Service Worker
+                if (navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.controller.postMessage({
+                        type: 'HELLO_WORLD'
+                    });
+                } else {
+                    console.error("Service Worker не активен.");
+                }
+            } else {
+                alert("Разрешение на уведомления отклонено!");
+            }
+        });
+    </script>
+</body>
+</html>
